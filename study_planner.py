@@ -216,3 +216,14 @@ class StudyPlanner:
         plt.grid(True, linestyle='--', alpha=0.7)
         plt.tight_layout()
         plt.show()
+
+    def save_data(self):
+        """Сохранение данных в файл"""
+        data = {
+            'subjects': self.subjects,
+            'schedule': self.schedule,
+            'deadlines': self.deadlines,
+            'progress': {k: v for k, v in self.progress.items()}
+        }
+        with open(self.filename, 'w') as f:
+            json.dump(data, f, indent=2)
