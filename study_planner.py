@@ -241,3 +241,51 @@ class StudyPlanner:
                 self.progress = defaultdict(list)
                 for subject, sessions in data.get('progress', {}).items():
                     self.progress[subject] = sessions
+
+
+# Пример использования
+if __name__ == "__main__":
+    planner = StudyPlanner()
+    
+    # Добавляем предметы
+    planner.add_subject("Математика", 40, priority=1)
+    planner.add_subject("Физика", 30, priority=2)
+    planner.add_subject("История", 20, priority=3)
+    planner.add_subject("Английский", 25, priority=2)
+    
+    # Добавляем дедлайны
+    next_week = datetime.datetime.now() + datetime.timedelta(days=7)
+    planner.add_deadline("Математика", "Контрольная работа", next_week)
+    
+    # Регистрируем учебные сессии
+    planner.record_study_session("Математика", 2.5)
+    planner.record_study_session("Физика", 1.5)
+    planner.record_study_session("История", 1.0)
+    planner.record_study_session("Математика", 1.5, 
+                               datetime.datetime.now() - datetime.timedelta(days=1))
+    
+    # Получаем прогресс
+    progress = planner.get_study_progress()
+    print("Прогресс по предметам:")
+    for subject, data in progress.items():
+        print(f"- {subject}: {data['completed']}/{data['completed'] + data['remaining']} часов ({data['percentage']}%)")
+    
+    # Ближайшие дедлайны
+    print("\nБлижайшие дедлайны:")
+    for deadline in planner.get_upcoming_deadlines():
+        print(f"- {deadline['subject']}: {deadline['task']} ({deadline['days_left']} дней осталось)")
+    
+    # Генерация расписания
+    start_date = datetime.datetime.now().date()
+    end_date = start_date + datetime.timedelta(days=5)
+    schedule = planner.generate_schedule(start_date, end_date)
+    
+    print("\nРекомендуемое расписание:")
+    for date, subjects in schedule.items():
+        print(f"\n{date}:")
+        for subject, hours in subjects.items():
+            print(f"  - {subject}: {hours} часов")
+    
+    # Визуализация
+    planner.plot_progress()
+    planner.plot_study_timeline("Математика")
