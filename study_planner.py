@@ -26,3 +26,15 @@ class StudyPlanner:
         }
         self.save_data()
         return self.subjects[subject]
+
+    def add_deadline(self, subject, task, deadline_date):
+        """Добавление дедлайна для предмета"""
+        deadline = {
+            'subject': subject,
+            'task': task,
+            'date': deadline_date.isoformat() if isinstance(deadline_date, datetime.datetime) else deadline_date,
+            'completed': False
+        }
+        self.deadlines.append(deadline)
+        self.save_data()
+        return deadline
