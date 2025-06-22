@@ -145,3 +145,41 @@ class StudyPlanner:
                 'priority': data['priority']
             }
         return progress
+
+    def plot_progress(self):
+        """Визуализация прогресса"""
+        progress = self.get_study_progress()
+        if not progress:
+            print("Нет данных для визуализации")
+            return
+        
+        subjects = list(progress.keys())
+        completed = [progress[s]['completed'] for s in subjects]
+        remaining = [progress[s]['remaining'] for s in subjects]
+        priorities = [progress[s]['priority'] for s in subjects]
+        
+        # Создаем цветовую схему на основе приоритетов
+        colors = plt.cm.viridis(np.linspace(0, 1, 5))
+        priority_colors = [colors[p-1] for p in priorities]
+        
+        # График прогресса
+        plt.figure(figsize=(12, 6))
+        
+        plt.subplot(1, 2, 1)
+        plt.bar(subjects, completed, color='lightgreen', label='Выполнено')
+        plt.bar(subjects, remaining, bottom=completed, color='lightcoral', label='Осталось')
+        plt.title('Прогресс по предметам')
+        plt.ylabel('Часы')
+        plt.xticks(rotation=15, ha='right')
+        plt.legend()
+        
+        # Круговая диаграмма распределения времени
+        plt.subplot(1, 2, 2)
+        sizes = [sum(1 for s in subjects if progress[s]['priority'] == p) for p in range(1, 6)]
+        labels = [f'Приоритет {p}' for p in range(1, 6)]
+        plt.pie(sizes, labels=labels, autopct='%1.1f%%', colors=colors,
+                startangle=90, wedgeprops={'edgecolor': 'w'})
+        plt.title('Распределение по приоритетам')
+        
+        plt.tight_layout()
+        plt.show()
