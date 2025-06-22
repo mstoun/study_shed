@@ -67,3 +67,49 @@ class StudyPlanner:
         self.save_data()
         
         return self.subjects[subject]
+
+    def generate_schedule(self, start_date, end_date):
+        """Генерация расписания на период"""
+        schedule = {}
+        current_date = start_date
+        
+        # Рассчитываем оставшиеся часы по предметам
+        subject_weights = {}
+        total_weight = 0
+        for subject, data in self.subjects.items():
+            remaining_hours = data['total_hours'] - data['completed_hours']
+            if remaining_hours > 0:
+                # Вес = приоритет * оставшиеся часы
+                weight = data['priority'] * remaining_hours
+                subject_weights[subject] = weight
+                total_weight += weight
+        
+        if total_weight == 0:
+            return {}
+        
+        # Распределяем время по дням
+        days_count = (end_date - start_date).days + 1
+        daily_hours = 4  # Целевое количество часов в день
+        
+        while current_date <= end_date:
+            date_str = current_date.isoformat()
+            schedule[date_str] = {}
+            daily_remaining = daily_hours
+            
+            # Распределяем время по предметам с наибольшим весом
+            for subject, weight in sorted(subject_weights.items(), 
+                                         key=lambda x: x[1], reverse=True):
+                if daily_remaining <= 0:
+                    break
+                    
+                # Максимальное время на предмет в день (макс 2 часа)
+                max_time = min(2, daily_remaining)
+                allocated = min(max_time, weight / total_weight * daily_hours)
+                
+                if allocated > 0.25:  # Минимум 15 минут
+                    schedule[date_str][subject] = round(allocated, 1)
+                    daily_remaining -= allocated
+                    
+            current_date += datetime.timedelta(days=1)
+        
+        return schedule
