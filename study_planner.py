@@ -113,3 +113,21 @@ class StudyPlanner:
             current_date += datetime.timedelta(days=1)
         
         return schedule
+
+    def get_upcoming_deadlines(self, days=7):
+        """Получение ближайших дедлайнов"""
+        now = datetime.datetime.now()
+        cutoff = now + datetime.timedelta(days=days)
+        upcoming = []
+        
+        for deadline in self.deadlines:
+            deadline_date = parser.parse(deadline['date'])
+            if not deadline['completed'] and now <= deadline_date <= cutoff:
+                upcoming.append({
+                    'subject': deadline['subject'],
+                    'task': deadline['task'],
+                    'date': deadline_date,
+                    'days_left': (deadline_date - now).days
+                })
+        
+        return sorted(upcoming, key=lambda x: x['date'])
