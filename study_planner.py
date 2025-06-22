@@ -227,3 +227,17 @@ class StudyPlanner:
         }
         with open(self.filename, 'w') as f:
             json.dump(data, f, indent=2)
+
+    def load_data(self):
+        """Загрузка данных из файла"""
+        if os.path.exists(self.filename):
+            with open(self.filename) as f:
+                data = json.load(f)
+                self.subjects = data.get('subjects', {})
+                self.schedule = data.get('schedule', {})
+                self.deadlines = data.get('deadlines', [])
+                
+                # Конвертация прогресса
+                self.progress = defaultdict(list)
+                for subject, sessions in data.get('progress', {}).items():
+                    self.progress[subject] = sessions
