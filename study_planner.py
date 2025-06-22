@@ -183,3 +183,36 @@ class StudyPlanner:
         
         plt.tight_layout()
         plt.show()
+
+    def plot_study_timeline(self, subject):
+        """Визуализация прогресса по времени для предмета"""
+        if subject not in self.progress or not self.progress[subject]:
+            print(f"Нет данных по предмету {subject}")
+            return
+        
+        sessions = sorted(self.progress[subject], key=lambda x: parser.parse(x['date']))
+        dates = [parser.parse(s['date']).date() for s in sessions]
+        hours = [s['hours'] for s in sessions]
+        cumulative = np.cumsum(hours)
+        
+        # График прогресса
+        plt.figure(figsize=(10, 6))
+        
+        # Гистограмма по сессиям
+        plt.bar(dates, hours, color='skyblue', alpha=0.7, label='Часы за сессию')
+        
+        # Линия накопленного прогресса
+        plt.plot(dates, cumulative, 'r-o', linewidth=2, markersize=5, label='Общий прогресс')
+        
+        # Цель
+        if subject in self.subjects:
+            total = self.subjects[subject]['total_hours']
+            plt.axhline(y=total, color='g', linestyle='--', label=f'Цель: {total} часов')
+        
+        plt.title(f'Прогресс по предмету: {subject}')
+        plt.xlabel('Дата')
+        plt.ylabel('Часы')
+        plt.legend()
+        plt.grid(True, linestyle='--', alpha=0.7)
+        plt.tight_layout()
+        plt.show()
