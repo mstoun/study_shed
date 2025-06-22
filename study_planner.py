@@ -131,3 +131,17 @@ class StudyPlanner:
                 })
         
         return sorted(upcoming, key=lambda x: x['date'])
+
+    def get_study_progress(self):
+        """Получение прогресса по всем предметам"""
+        progress = {}
+        for subject, data in self.subjects.items():
+            completed = data['completed_hours']
+            total = data['total_hours']
+            progress[subject] = {
+                'completed': completed,
+                'remaining': total - completed,
+                'percentage': min(100, round(completed / total * 100, 1)) if total > 0 else 0,
+                'priority': data['priority']
+            }
+        return progress
